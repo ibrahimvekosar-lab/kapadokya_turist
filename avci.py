@@ -188,7 +188,38 @@ def tara():
                     )
                     tr_ozet = yapay_zekaya_sor(f"Translate this Japanese text into natural Turkish in 2 sentences:\n{cevap}")
                     temiz_cevap = cevap.replace("`", "")
-                    telegram_at(
+                                        telegram_at(
                         f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
                         f"📌 {temiz_baslik}\n\n"
                         f"🇹🇷 *Türkçe Anlamı:* {tr_ozet}\n\n"
+                        f"👇 *Japonca Yanıt (Dokun ve Kopyala):*\n"
+                        f"{KUTU}\n{temiz_cevap}\n{KUTU}",
+                        link=link
+                    )
+                else:
+                    dil_stili = "American English" if "USA" in kaynak_adi else "British English"
+                    cevap = yapay_zekaya_sor(
+                        f"You are a real, down-to-earth local resident living in Goreme town center, Cappadocia. "
+                        f"Speak naturally like a helpful neighbor, never like a brochure or travel agency. "
+                        f"Write a warm, direct reply in {dil_stili} (3-4 sentences, no links, no sales pitch). "
+                        f"CRITICAL: Read the traveller's travel dates carefully! If they mention April or spring, talk about spring weather/blooms—NEVER say 'Welcome to Goreme in December' or talk about winter unless they are visiting in winter. "
+                        f"End naturally by mentioning that you live right here in Goreme and are happy to chat live via DM if they want an on-the-ground sanity check on their route or local conditions:\n"
+                        f"Title: {baslik}\nText: {metin}"
+                    )
+                    temiz_cevap = cevap.replace("`", "")
+                    telegram_at(
+                        f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
+                        f"📌 {temiz_baslik}\n\n"
+                        f"👇 *Kopyalamak için metne dokunun:*\n"
+                        f"{KUTU}\n{temiz_cevap}\n{KUTU}",
+                        link=link
+                    )
+                time.sleep(1)
+
+        time.sleep(2)
+
+    if yeni_eklendi:
+        gorulenleri_kaydet(gorulenler)
+
+if __name__ == "__main__":
+    tara()
