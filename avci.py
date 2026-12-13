@@ -17,13 +17,37 @@ def gorulenleri_kaydet(g):
     open(HAFIZA, "w", encoding="utf-8").write("\n".join(sorted(g)))
 
 def yapay_zekaya_sor(prompt):
-    if GROQ_KEY:
+   AKTIF_GROQ_MODEL = ""
+
+def groq_model_bul():
+    global AKTIF_GROQ_MODEL
+    if AKTIF_GROQ_MODEL:
+        return AKTIF_GROQ_MODEL
+    try:
+        r = requests.get(
+            "".join(["https://", "api.", "groq", ".com", "/openai/v1/models"]),
+            headers={"Authorization": f"Bearer {GROQ_KEY}"},
+            timeout=15
+        )
+        if r.status_code == 200:
+            modeller = [m["id"] for m in r.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
+            if modeller:
+                AKTIF_GROQ_MODEL = modeller[0]
+                print("🤖 Groq aktif model otomatik seçildi:", AKTIF_GROQ_MODEL)
+                return AKTIF_GROQ_MODEL
+    except Exception as e:
+        print("Groq model listesi alınamadı:", e)
+    return "llama-3.3-70b-versatile"
+
+def yapay_zekaya_sor(prompt):
+    if GROQ_KEY and "BURAYA" not in GROQ_KEY:
+        secilen_model = groq_model_bul()
         try:
             r = requests.post(
                 "".join(["https://", "api.", "groq", ".com", "/openai/v1/chat/completions"]),
                 headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
                 json={
-                    "model": "llama-3.1-8b-instant",
+                    "model": secilen_model,
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0.6,
                     "max_tokens": 350
@@ -31,15 +55,15 @@ def yapay_zekaya_sor(prompt):
                 timeout=30
             )
             if r.status_code == 200:
-                cevap = r.json()["choices"][0]["message"]["content"].strip()
+                cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
                 if cevap:
                     return cevap
-            print(f"Groq yanıt vermedi (Kod: {r.status_code}), OpenRouter yedeğine geçiliyor...")
+            print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
         except Exception as e:
-            print("Groq bağlantı hatası, OpenRouter yedeğine geçiliyor:", e)
+            print("Groq bağlantı hatası:", e)
 
     if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
-        yedek_modeller = ["qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free", "openrouter/free"]
+        yedek_modeller = ["openrouter/free", "qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free"]
         for model in yedek_modeller:
             try:
                 r = requests.post(
@@ -98,7 +122,7 @@ def tara():
         ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
         ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
-                ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
+        ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur(f"(site:{'forums.' + 'hardwarezone.com.sg'}+OR+site:{'forum.' + 'lowyat.net'})+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
         ("🇨🇦 CAN-TripAdvisor", rss_kur("site:tripadvisor.ca+(Cappadocia+OR+Goreme)+when:30d", "en-CA", "CA", "CA:en")),
         ("🌍 Global-Quora", rss_kur("site:quora.com+(Cappadocia+OR+Goreme)+when:30d", "en", "US", "US:en")),
 
@@ -121,6 +145,8 @@ def tara():
     yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
         "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best"
+        "updated 2026 prices", "all you should know before", "picture of ", "the best "
+
     ]
 
     for kaynak_adi, rss_url in rss_kaynaklari:
