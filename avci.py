@@ -20,10 +20,10 @@ def yapay_zekaya_sor(prompt):
     if GROQ_KEY:
         try:
             r = requests.post(
-                                             "".join(["https://", "api.", "groq", ".com", "/openai/v1/chat/completions"]),
+                "".join(["https://", "api.", "groq", ".com", "/openai/v1/chat/completions"]),
                 headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
                 json={
-                    "model": "llama-3.3-70b-versatile",
+                    "model": "llama-3.1-8b-instant",
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0.6,
                     "max_tokens": 350
@@ -54,7 +54,7 @@ def yapay_zekaya_sor(prompt):
                     timeout=45
                 )
                 if r.status_code == 200:
-                    cevap = r.json()["choices"][0]["message"]["content"].strip()
+                                cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
                     if cevap:
                         return cevap
             except Exception as e:
