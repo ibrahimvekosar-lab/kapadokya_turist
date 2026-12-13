@@ -1,13 +1,17 @@
 import time, re, random, os, json, requests
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone  # Eksik import eklendi
+from datetime import datetime, timezone
 
+# API Anahtarları (Gizli tutmaya özen gösterin)
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "9139248725:AAHmrS7tjQowFeSsF569O9fiD9VO0eDpyN0")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "9139566393")
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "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")
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
 HAFIZA = "gorulenler.txt"
 KUTU = chr(96) * 3
+
+# Rate Limit (429) Durumunda Bekleme Süresi (Saniye)
+BEKLEME_SURESI = 60 
 
 def gorulenleri_yukle():
     if os.path.exists(HAFIZA):
@@ -30,12 +34,14 @@ def groq_model_bul():
             timeout=15
         )
         if r.status_code == 200:
+            # Limitlere daha uygun ve stabil modelleri tercih ediyoruz
             modeller = [
                 m["id"] for m in r.json().get("data", [])
-                if ("llama" in m["id"].lower() or "qwen" in m["id"].lower())
-                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt"])
+                if ("llama" in m["id"].lower())
+                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt", "qwen"]) # Qwen modellerini çıkardık, limitleri daha çabuk doluyor
             ]
-            for tercih in ["70b", "32b", "versatile", "instant", "8b"]:
+            # 8b modelleri limitler açısından daha rahattır, önce onları deneyelim
+            for tercih in ["8b", "70b", "versatile", "instant"]:
                 for m in modeller:
                     if tercih in m.lower():
                         AKTIF_GROQ_MODEL = m
@@ -46,7 +52,7 @@ def groq_model_bul():
                 return AKTIF_GROQ_MODEL
     except Exception as e:
         print("Groq model listesi alınamadı:", e)
-    return "llama-3.3-70b-versatile"
+    return "llama-3.1-8b-instant" # Varsayılan stabil model
 
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
@@ -67,7 +73,11 @@ def yapay_zekaya_sor(prompt):
                 cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
                 if cevap:
                     return cevap
-            print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
+            elif r.status_code == 429:
+                print(f"⏳ Groq Rate Limit (429) aşıldı. {BEKLEME_SURESI} saniye bekleniyor...")
+                time.sleep(BEKLEME_SURESI) # Limiti aşınca bekle
+            else:
+                print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
         except Exception as e:
             print("Groq bağlantı hatası:", e)
 
@@ -90,6 +100,9 @@ def yapay_zekaya_sor(prompt):
                     cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
                     if cevap:
                         return cevap
+                elif r.status_code == 429:
+                    print(f"⏳ OpenRouter ({model}) Rate Limit. {BEKLEME_SURESI} saniye bekleniyor...")
+                    time.sleep(BEKLEME_SURESI)
             except Exception as e:
                 print(f"OpenRouter ({model}) hatası:", e)
     return ""
@@ -166,8 +179,8 @@ def tara():
 
     yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
-        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best", # Virgül eklendi
-        "updated 2026 prices", "all you should know before", "picture of ", "the best " # Virgül eklendi
+        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best",
+        "updated 2026 prices", "all you should know before", "picture of ", "the best "
     ]
 
     for kaynak_adi, rss_url in rss_kaynaklari:
@@ -221,6 +234,10 @@ def tara():
                 continue
 
             print(f"🔍 İnceleniyor [{kaynak_adi}]: {baslik[:50]}...")
+            
+            # Her istekten önce ufak bir bekleme, limiti yavaşlatır
+            time.sleep(1) 
+            
             onay = yapay_zekaya_sor(
                 f"Is this post in English (or Japanese if from Japan) from a real tourist asking for Turkey/Cappadocia travel itinerary, hotel, balloon, or transport advice? "
                 f"Reply 'NO' if they are just looking for compatriots/friends (e.g. 'any Romanians here'), sharing photos, or posting news. "
@@ -267,11 +284,11 @@ def tara():
                         f"{KUTU}\n{temiz_cevap}\n{KUTU}",
                         link=link
                     )
-                time.sleep(1)
+                time.sleep(2) # Mesajlar arası bekleme
 
         time.sleep(2)
         
-    # GÜNLÜK RAPOR KISMI BURADA, DÖNGÜNÜN DIŞINDA
+    # GÜNLÜK RAPOR KISMI
     simdi_utc = datetime.now(timezone.utc)
     rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
 
