@@ -188,7 +188,7 @@ def tara():
                     )
                     tr_ozet = yapay_zekaya_sor(f"Translate this Japanese text into natural Turkish in 2 sentences:\n{cevap}")
                     temiz_cevap = cevap.replace("`", "")
-                                        telegram_at(
+                    telegram_at(
                         f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
                         f"📌 {temiz_baslik}\n\n"
                         f"🇹🇷 *Türkçe Anlamı:* {tr_ozet}\n\n"
