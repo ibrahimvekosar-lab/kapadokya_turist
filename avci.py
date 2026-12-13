@@ -29,8 +29,8 @@ def groq_model_bul():
             timeout=15
         )
         if r.status_code == 200:
-            modeller = [m["id"] for m in r.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"] and "allam" not in m["id"]]
-            for tercih in ["70b", "120b", "32b", "versatile", "instant"]:
+            modeller = [m["id"] for m in r.json().get("data", []) if not any(x in m["id"].lower() for x in ["whisper", "guard", "tts", "allam", "gpt-oss"])]
+            for tercih in ["llama-3.3", "70b", "32b", "versatile", "instant"]:
                 for m in modeller:
                     if tercih in m.lower():
                         AKTIF_GROQ_MODEL = m
@@ -91,7 +91,8 @@ def yapay_zekaya_sor(prompt):
     return ""
 
 def telegram_at(mesaj, link=""):
-    if not TOKEN or not CHAT_ID:
+    if not TOKEN or "BURAYA" in TOKEN:
+        print("Telegram TOKEN eksik!")
         return
     base = "".join(["https://", "api.", "telegram", ".org/bot", TOKEN, "/sendMessage"])
     veri = {
@@ -104,10 +105,15 @@ def telegram_at(mesaj, link=""):
         veri["reply_markup"] = json.dumps({
             "inline_keyboard": [[{"text": "🔗 Soruya Git ve Yanıtla", "url": link}]]
         })
-    try:
-        requests.post(base, data=veri, timeout=15)
-    except Exception as e:
-        print("Telegram hatası:", e)
+    for deneme in range(3):
+        try:
+            r = requests.post(base, data=veri, timeout=15)
+            if r.status_code == 200:
+                return
+        except Exception as e:
+            print(f"Telegram deneme {deneme+1} hatası:", e)
+            time.sleep(2)
+
 
 def rss_kur(sorgu, hl, gl, ceid):
     kok = "".join(["https://", "news.", "google", ".com/rss/search?q="])
