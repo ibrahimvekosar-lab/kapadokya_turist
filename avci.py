@@ -170,7 +170,7 @@ yasakli_kelimeler = [
 
     ]
 
-    for kaynak_adi, rss_url in rss_kaynaklari:
+for kaynak_adi, rss_url in rss_kaynaklari:
         rastgele_id = random.randint(1000, 9999)
         basliklar = {
             "User-Agent": f"Desktop:GoremeTravelGuide_{rastgele_id}:v4.0 (by /u/cappadocia_advisor_{rastgele_id})",
