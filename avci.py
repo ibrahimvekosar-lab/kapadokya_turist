@@ -90,20 +90,25 @@ def tara():
     yeni_eklendi = False
 
     rss_kaynaklari = [
-        ("🇯🇵 Japan-Chiebukuro/4travel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp+OR+site:tripadvisor.jp)+(カッパドキア+OR+ギョレメ)+when:14d", "ja", "JP", "JP:ja")),
-        ("🇯🇵 Japan-TurkeyTravel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp)+(トルコ旅行+気球+OR+カイセリ空港+OR+ネヴシェヒル空港)+when:14d", "ja", "JP", "JP:ja")),
-        ("🇦🇪 UAE-Dubai/AbuDhabi", rss_kur("(site:reddit.com+OR+site:tripadvisor.com)+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-AE", "AE", "AE:en")),
-        ("🇶🇦 Qatar-Doha", rss_kur("(site:reddit.com+OR+site:tripadvisor.com)+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-QA", "QA", "QA:en")),
-        ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au+OR+site:reddit.com)+(Cappadocia+OR+Goreme)+when:14d", "en-AU", "AU", "AU:en")),
-        ("🇸🇬🇲🇾 SG/MY-Forums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net+OR+site:reddit.com)+(Cappadocia+OR+Goreme)+when:14d", "en-SG", "SG", "SG:en")),
-        ("🇨🇦 CAN-TripAdvisor/Reddit", rss_kur("(site:tripadvisor.ca+OR+site:reddit.com)+Cappadocia+when:14d", "en-CA", "CA", "CA:en")),
-        ("🌍 Global-Quora", rss_kur("site:quora.com+(Cappadocia+OR+Goreme)+when:14d", "en", "US", "US:en")),
+        # --- 1. KULVAR: JAPONYA ÖZEL HATTI (30 Günlük Geniş Tarama) ---
+        ("🇯🇵 Japan-Chiebukuro/4travel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp+OR+site:tripadvisor.jp)+(カッパドキア+OR+ギョレメ)+when:30d", "ja", "JP", "JP:ja")),
+        ("🇯🇵 Japan-TurkeyTravel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp)+(トルコ旅行+気球+OR+カイセリ空港+OR+ネヴシェヒル空港)+when:30d", "ja", "JP", "JP:ja")),
+
+        # --- 2. KULVAR: REDDİT DIŞI YEREL FORUMLAR & TRIPADVISOR ---
+        ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
+        ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
+        ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
+        ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
+        ("🇨🇦 CAN-TripAdvisor", rss_kur("site:tripadvisor.ca+(Cappadocia+OR+Goreme)+when:30d", "en-CA", "CA", "CA:en")),
+        ("🌍 Global-Quora", rss_kur("site:quora.com+(Cappadocia+OR+Goreme)+when:30d", "en", "US", "US:en")),
+
+        # --- 3. KULVAR: REDDİT KÜRESEL & BÖLGESEL HATLAR ---
+        ("🇦🇪 UAE-Reddit", rss_kur("site:reddit.com+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-AE", "AE", "AE:en")),
+        ("🇶🇦 Qatar-Reddit", rss_kur("site:reddit.com+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-QA", "QA", "QA:en")),
         ("🇬🇧 UK-Reddit Cappadocia", rss_kur("site:reddit.com+Cappadocia+when:7d", "en-GB", "GB", "GB:en")),
         ("🇬🇧 UK-Reddit Holiday/Layover", rss_kur("site:reddit.com+Turkey+holiday+OR+layover+when:7d", "en-GB", "GB", "GB:en")),
-        ("🇬🇧 UK-TripAdvisor", rss_kur("site:tripadvisor.co.uk+Cappadocia+when:7d", "en-GB", "GB", "GB:en")),
         ("🇺🇸 USA-Reddit Turkey/Cappadocia", rss_kur("site:reddit.com+Cappadocia+OR+Turkey+vacation+when:7d", "en-US", "US", "US:en")),
-        ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en")),
-        ("🇺🇸 USA-TripAdvisor", rss_kur("site:tripadvisor.com+Cappadocia+when:7d", "en-US", "US", "US:en"))
+        ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
     ]
 
     anahtar_kelimeler = [
