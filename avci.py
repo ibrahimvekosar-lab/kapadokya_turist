@@ -98,7 +98,7 @@ def tara():
         ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
         ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
-        ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
+                ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
         ("🇨🇦 CAN-TripAdvisor", rss_kur("site:tripadvisor.ca+(Cappadocia+OR+Goreme)+when:30d", "en-CA", "CA", "CA:en")),
         ("🌍 Global-Quora", rss_kur("site:quora.com+(Cappadocia+OR+Goreme)+when:30d", "en", "US", "US:en")),
 
