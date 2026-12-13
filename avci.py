@@ -1,5 +1,6 @@
 import time, re, random, os, json, requests
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone  # Eksik import eklendi
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "9139248725:AAHmrS7tjQowFeSsF569O9fiD9VO0eDpyN0")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "9139566393")
@@ -106,7 +107,7 @@ def telegram_at(mesaj, link=""):
     }
     if link and link.startswith("http"):
         veri["reply_markup"] = json.dumps({
-            "inline_keyboard": [[{"text": "🔗 Soruya Git ve Yanıtla", "url": link}]]
+            "inline_keyboard": [[{"text": "🔗 Soruya Git ve Yanıtla", "url": link}]] 
         })
     for deneme in range(3):
         try:
@@ -135,7 +136,7 @@ def tara():
         # --- 2. KULVAR: REDDİT DIŞI YEREL FORUMLAR & TRIPADVISOR ---
         ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
-                ("🌐 TripAdvisor-Forum-US", rss_kur("site:tripadvisor.com+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
+        ("🌐 TripAdvisor-Forum-US", rss_kur("site:tripadvisor.com+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-Forum-UK", rss_kur("site:tripadvisor.co.uk+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-GB", "GB", "GB:en")),
         ("🇦🇺 AUS-Whirlpool/TA-Forum", rss_kur("(site:forums.whirlpool.net.au+OR+(site:tripadvisor.com.au+inurl:ShowTopic))+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
         ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur(f"(site:{'forums.' + 'hardwarezone.com.sg'}+OR+site:{'forum.' + 'lowyat.net'})+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
@@ -154,7 +155,7 @@ def tara():
         ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
     ]
 
-anahtar_kelimeler = [
+    anahtar_kelimeler = [
         "cappadocia", "itinerary", "istanbul", "goreme", "urgup", "uchisar", "balloon", "viator", "getyourguide",
         "layover", "stopover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
         "cave hotel", "private transfer", "shuttle", "jfk", "lax", "ord", "iad", "lhr", "man", "dxb", "doh", "sin", "syd", "mel", "yyz",
@@ -163,14 +164,13 @@ anahtar_kelimeler = [
         "カッパドキア", "ギョレメ", "気球", "トルコ", "洞窟ホテル", "イスタンブール", "カイセリ", "ネヴシェヒル"
     ]
 
-yasakli_kelimeler = [
+    yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
-        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best"
-        "updated 2026 prices", "all you should know before", "picture of ", "the best "
-
+        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best", # Virgül eklendi
+        "updated 2026 prices", "all you should know before", "picture of ", "the best " # Virgül eklendi
     ]
 
-for kaynak_adi, rss_url in rss_kaynaklari:
+    for kaynak_adi, rss_url in rss_kaynaklari:
         rastgele_id = random.randint(1000, 9999)
         basliklar = {
             "User-Agent": f"Desktop:GoremeTravelGuide_{rastgele_id}:v4.0 (by /u/cappadocia_advisor_{rastgele_id})",
@@ -270,14 +270,13 @@ for kaynak_adi, rss_url in rss_kaynaklari:
                 time.sleep(1)
 
         time.sleep(2)
-        simdi_utc = datetime.now(timezone.utc)
-    rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
-
+        
+    # GÜNLÜK RAPOR KISMI BURADA, DÖNGÜNÜN DIŞINDA
     simdi_utc = datetime.now(timezone.utc)
     rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
 
     if simdi_utc.hour == 6 and rapor_anahtari not in gorulenler:
-    telegram_at(
+        telegram_at(
             "📡 *Günlük Bulut Radarı Raporu*\n\n"
             "✅ Sisteminiz GitHub bulut sunucularında sorunsuz ve 7/24 aktif olarak çalışıyor.\n"
             "🌍 9 pazar (Japonya, BAE, Katar, Avustralya, Singapur/Malezya, Kanada, Quora, UK, USA) her 20 dakikada bir taranmaya devam ediyor."
@@ -290,4 +289,3 @@ for kaynak_adi, rss_url in rss_kaynaklari:
 
 if __name__ == "__main__":
     tara()
-
