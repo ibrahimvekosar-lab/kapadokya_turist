@@ -29,12 +29,16 @@ def groq_model_bul():
             timeout=15
         )
         if r.status_code == 200:
-            modeller = [m["id"] for m in r.json().get("data", []) if not any(x in m["id"].lower() for x in ["whisper", "guard", "tts", "allam", "gpt-oss"])]
-            for tercih in ["llama-3.3", "70b", "32b", "versatile", "instant"]:
+            modeller = [
+                m["id"] for m in r.json().get("data", [])
+                if ("llama" in m["id"].lower() or "qwen" in m["id"].lower())
+                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt"])
+            ]
+            for tercih in ["70b", "32b", "versatile", "instant", "8b"]:
                 for m in modeller:
                     if tercih in m.lower():
                         AKTIF_GROQ_MODEL = m
-                        print("🤖 Groq güçlü model seçildi:", AKTIF_GROQ_MODEL)
+                        print("🤖 Groq güçlü metin modeli seçildi:", AKTIF_GROQ_MODEL)
                         return AKTIF_GROQ_MODEL
             if modeller:
                 AKTIF_GROQ_MODEL = modeller[0]
@@ -42,7 +46,6 @@ def groq_model_bul():
     except Exception as e:
         print("Groq model listesi alınamadı:", e)
     return "llama-3.3-70b-versatile"
-
 
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
@@ -151,11 +154,13 @@ def tara():
         ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
     ]
 
-    anahtar_kelimeler = [
-        "cappadocia", "itinerary", "istanbul", "goreme", "balloon", "viator", "getyourguide",
-        "layover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
-        "cave hotel", "private transfer", "jfk", "lax", "ord", "iad", "turkish airlines", "dubai", "doha",
-        "カッパドキア", "ギョレメ", "気球", "トルコ旅行", "カイセリ", "ネヴシェヒル"
+     anahtar_kelimeler = [
+        "cappadocia", "itinerary", "istanbul", "goreme", "urgup", "uchisar", "balloon", "viator", "getyourguide",
+        "layover", "stopover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
+        "cave hotel", "private transfer", "shuttle", "jfk", "lax", "ord", "iad", "lhr", "man", "dxb", "doh", "sin", "syd", "mel", "yyz",
+        "turkish airlines", "emirates", "qatar airways", "etihad", "qantas", "singapore airlines",
+        "dubai", "abu dhabi", "doha", "london", "uk", "sydney", "melbourne", "singapore", "toronto", "canada",
+        "カッパドキア", "ギョレメ", "気球", "トルコ", "洞窟ホテル", "イスタンブール", "カイセリ", "ネヴシェヒル"
     ]
 
     yasakli_kelimeler = [
