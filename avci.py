@@ -16,12 +16,12 @@ def gorulenleri_yukle():
 def gorulenleri_kaydet(g):
     open(HAFIZA, "w", encoding="utf-8").write("\n".join(sorted(g)))
 
-def yapay_zekaya_sor(prompt):
-   AKTIF_GROQ_MODEL = ""
+AKTIF_GROQ_MODEL = ""
 
 def groq_model_bul():
     global AKTIF_GROQ_MODEL
     if AKTIF_GROQ_MODEL:
+
         return AKTIF_GROQ_MODEL
     try:
         r = requests.get(
