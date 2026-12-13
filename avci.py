@@ -250,8 +250,22 @@ def tara():
 
         time.sleep(2)
 
+        from datetime import datetime, timezone
+    simdi_utc = datetime.now(timezone.utc)
+    rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
+
+    if simdi_utc.hour == 6 and rapor_anahtari not in gorulenler:
+        telegram_at(
+            "📡 *Günlük Bulut Radarı Raporu*\n\n"
+            "✅ Sisteminiz GitHub bulut sunucularında sorunsuz ve 7/24 aktif olarak çalışıyor.\n"
+            "🌍 9 pazar (Japonya, BAE, Katar, Avustralya, Singapur/Malezya, Kanada, Quora, UK, USA) her 20 dakikada bir taranmaya devam ediyor."
+        )
+        gorulenler.add(rapor_anahtari)
+        yeni_eklendi = True
+
     if yeni_eklendi:
         gorulenleri_kaydet(gorulenler)
 
 if __name__ == "__main__":
     tara()
+
