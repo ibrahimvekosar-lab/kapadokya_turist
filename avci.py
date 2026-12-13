@@ -166,6 +166,18 @@ def tara():
         ("🇬🇧 UK-Reddit Holiday/Layover", rss_kur("site:reddit.com+Turkey+holiday+OR+layover+when:7d", "en-GB", "GB", "GB:en")),
         ("🇺🇸 USA-Reddit Turkey/Cappadocia", rss_kur("site:reddit.com+Cappadocia+OR+Turkey+vacation+when:7d", "en-US", "US", "US:en")),
         ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
+        # Fodor's Forum - Cappadocia
+        ("🇺🇸 Fodor's Forum", rss_kur("site:fodors.com/community+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
+
+        # Rick Steves Forum - Cappadocia  
+        ("🇺🇸 Rick Steves Forum", rss_kur("site:community.ricksteves.com+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
+
+        # Routard Forum - Cappadoce (Fransızca)
+        ("🇫🇷 Routard Forum", rss_kur("site:routard.com/forums+(Cappadoce+OR+Goreme)+when:30d", "fr", "FR", "FR:fr")),
+
+        # Reddit spesifik subreddit'ler
+        ("🌍 Reddit r/travel", rss_kur("site:reddit.com/r/travel+(Cappadocia+OR+Goreme)+when:14d", "en", "US", "US:en")),
+        ("🌍 Reddit r/Cappadocia", rss_kur("site:reddit.com/r/Cappadocia+when:14d", "en", "US", "US:en")),
     ]
 
     anahtar_kelimeler = [
