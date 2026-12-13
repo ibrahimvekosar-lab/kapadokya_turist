@@ -165,7 +165,7 @@ def tara():
         ("🇬🇧 UK-Reddit Cappadocia", rss_kur("site:reddit.com+Cappadocia+when:7d", "en-GB", "GB", "GB:en")),
         ("🇬🇧 UK-Reddit Holiday/Layover", rss_kur("site:reddit.com+Turkey+holiday+OR+layover+when:7d", "en-GB", "GB", "GB:en")),
         ("🇺🇸 USA-Reddit Turkey/Cappadocia", rss_kur("site:reddit.com+Cappadocia+OR+Turkey+vacation+when:7d", "en-US", "US", "US:en")),
-        ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
+        ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en")),
         ("🇺🇸 Fodor's Forum", rss_kur("site:fodors.com/community+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
         ("🇺🇸 Rick Steves Forum", rss_kur("site:community.ricksteves.com+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
         ("🇫🇷 Routard Forum", rss_kur("site:routard.com/forums+(Cappadoce+OR+Goreme)+when:30d", "fr", "FR", "FR:fr")),
