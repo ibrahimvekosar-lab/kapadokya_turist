@@ -38,12 +38,12 @@ def yapay_zekaya_sor(prompt):
         except Exception as e:
             print("Groq bağlantı hatası, OpenRouter yedeğine geçiliyor:", e)
 
-    if OPENROUTER_KEY:
+       if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
         yedek_modeller = ["qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free", "openrouter/free"]
         for model in yedek_modeller:
             try:
                 r = requests.post(
-                                        "".join(["https://", "openrouter", ".ai", "/api/v1/chat/completions"]),
+                    "".join(["https://", "openrouter", ".ai", "/api/v1/chat/completions"]),
                     headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
                     json={
                         "model": model,
@@ -54,7 +54,7 @@ def yapay_zekaya_sor(prompt):
                     timeout=45
                 )
                 if r.status_code == 200:
-                                cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
+                    cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
                     if cevap:
                         return cevap
             except Exception as e:
