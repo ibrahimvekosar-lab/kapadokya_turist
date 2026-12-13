@@ -154,7 +154,7 @@ def tara():
         ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en"))
     ]
 
-     anahtar_kelimeler = [
+anahtar_kelimeler = [
         "cappadocia", "itinerary", "istanbul", "goreme", "urgup", "uchisar", "balloon", "viator", "getyourguide",
         "layover", "stopover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
         "cave hotel", "private transfer", "shuttle", "jfk", "lax", "ord", "iad", "lhr", "man", "dxb", "doh", "sin", "syd", "mel", "yyz",
