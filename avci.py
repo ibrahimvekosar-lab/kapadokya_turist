@@ -239,7 +239,7 @@ def tara():
             time.sleep(1) 
             
             onay = yapay_zekaya_sor(
-                f"Is this post in English (or Japanese if from Japan) from a real tourist asking for Turkey/Cappadocia travel itinerary, hotel, balloon, or transport advice? "
+                f"Is this post ... from a real tourist asking for Turkey/Cappadocia travel itinerary, hotel, balloon, or transport advice? "
                 f"Reply 'NO' if they are just looking for compatriots/friends (e.g. 'any Romanians here'), sharing photos, or posting news. "
                 f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
             ).upper()
