@@ -21,7 +21,6 @@ AKTIF_GROQ_MODEL = ""
 def groq_model_bul():
     global AKTIF_GROQ_MODEL
     if AKTIF_GROQ_MODEL:
-
         return AKTIF_GROQ_MODEL
     try:
         r = requests.get(
@@ -30,14 +29,20 @@ def groq_model_bul():
             timeout=15
         )
         if r.status_code == 200:
-            modeller = [m["id"] for m in r.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
+            modeller = [m["id"] for m in r.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"] and "allam" not in m["id"]]
+            for tercih in ["70b", "120b", "32b", "versatile", "instant"]:
+                for m in modeller:
+                    if tercih in m.lower():
+                        AKTIF_GROQ_MODEL = m
+                        print("🤖 Groq güçlü model seçildi:", AKTIF_GROQ_MODEL)
+                        return AKTIF_GROQ_MODEL
             if modeller:
                 AKTIF_GROQ_MODEL = modeller[0]
-                print("🤖 Groq aktif model otomatik seçildi:", AKTIF_GROQ_MODEL)
                 return AKTIF_GROQ_MODEL
     except Exception as e:
         print("Groq model listesi alınamadı:", e)
     return "llama-3.3-70b-versatile"
+
 
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
@@ -121,6 +126,11 @@ def tara():
         # --- 2. KULVAR: REDDİT DIŞI YEREL FORUMLAR & TRIPADVISOR ---
         ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
+                ("🌐 TripAdvisor-Forum-US", rss_kur("site:tripadvisor.com+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
+        ("🇬🇧 TripAdvisor-Forum-UK", rss_kur("site:tripadvisor.co.uk+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-GB", "GB", "GB:en")),
+        ("🇦🇺 AUS-Whirlpool/TA-Forum", rss_kur("(site:forums.whirlpool.net.au+OR+(site:tripadvisor.com.au+inurl:ShowTopic))+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
+        ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur(f"(site:{'forums.' + 'hardwarezone.com.sg'}+OR+site:{'forum.' + 'lowyat.net'})+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
+        ("🇨🇦 CAN-TripAdvisor-Forum", rss_kur("site:tripadvisor.ca+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-CA", "CA", "CA:en")),
         ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au)+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-AU", "AU", "AU:en")),
         ("🇸🇬🇲🇾 SG/MY-LocalForums", rss_kur(f"(site:{'forums.' + 'hardwarezone.com.sg'}+OR+site:{'forum.' + 'lowyat.net'})+(Cappadocia+OR+Goreme+OR+Turkey)+when:30d", "en-SG", "SG", "SG:en")),
         ("🇨🇦 CAN-TripAdvisor", rss_kur("site:tripadvisor.ca+(Cappadocia+OR+Goreme)+when:30d", "en-CA", "CA", "CA:en")),
