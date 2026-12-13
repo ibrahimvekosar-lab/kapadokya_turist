@@ -270,8 +270,7 @@ for kaynak_adi, rss_url in rss_kaynaklari:
                 time.sleep(1)
 
         time.sleep(2)
-
-    simdi_utc = datetime.now(timezone.utc)
+        simdi_utc = datetime.now(timezone.utc)
     rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
 
     simdi_utc = datetime.now(timezone.utc)
