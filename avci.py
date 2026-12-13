@@ -163,7 +163,7 @@ anahtar_kelimeler = [
         "カッパドキア", "ギョレメ", "気球", "トルコ", "洞窟ホテル", "イスタンブール", "カイセリ", "ネヴシェヒル"
     ]
 
-    yasakli_kelimeler = [
+yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
         "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best"
         "updated 2026 prices", "all you should know before", "picture of ", "the best "
