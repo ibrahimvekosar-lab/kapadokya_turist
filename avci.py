@@ -6,6 +6,7 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "9139566393")
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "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")
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
 HAFIZA = "gorulenler.txt"
+KUTU = chr(96) * 3
 
 def gorulenleri_yukle():
     if os.path.exists(HAFIZA):
@@ -19,7 +20,7 @@ def yapay_zekaya_sor(prompt):
     if GROQ_KEY:
         try:
             r = requests.post(
-                "".join(["https://", "api.", "groq", ".com/openai/v1/chat/completions"]),
+                             "https://groq.com",
                 headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
                 json={
                     "model": "llama-3.3-70b-versatile",
@@ -42,7 +43,7 @@ def yapay_zekaya_sor(prompt):
         for model in yedek_modeller:
             try:
                 r = requests.post(
-                    "".join(["https://", "openrouter", ".ai/api/v1/chat/completions"]),
+                    "https://openrouter.ai",
                     headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
                     json={
                         "model": model,
