@@ -1,0 +1,194 @@
+import time, re, random, os, json, requests
+import xml.etree.ElementTree as ET
+
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+HAFIZA = "gorulenler.txt"
+
+def gorulenleri_yukle():
+    if os.path.exists(HAFIZA):
+        return set(open(HAFIZA, encoding="utf-8").read().splitlines())
+    return set()
+
+def gorulenleri_kaydet(g):
+    open(HAFIZA, "w", encoding="utf-8").write("\n".join(sorted(g)))
+
+def yapay_zekaya_sor(prompt):
+    if GROQ_KEY:
+        try:
+            r = requests.post(
+                "".join(["https://", "api.", "groq", ".com/openai/v1/chat/completions"]),
+                headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
+                json={
+                    "model": "llama-3.3-70b-versatile",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.6,
+                    "max_tokens": 350
+                },
+                timeout=30
+            )
+            if r.status_code == 200:
+                cevap = r.json()["choices"][0]["message"]["content"].strip()
+                if cevap:
+                    return cevap
+            print(f"Groq yanıt vermedi (Kod: {r.status_code}), OpenRouter yedeğine geçiliyor...")
+        except Exception as e:
+            print("Groq bağlantı hatası, OpenRouter yedeğine geçiliyor:", e)
+
+    if OPENROUTER_KEY:
+        yedek_modeller = ["qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free", "openrouter/free"]
+        for model in yedek_modeller:
+            try:
+                r = requests.post(
+                    "".join(["https://", "openrouter", ".ai/api/v1/chat/completions"]),
+                    headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
+                    json={
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.6,
+                        "max_tokens": 350
+                    },
+                    timeout=45
+                )
+                if r.status_code == 200:
+                    cevap = r.json()["choices"][0]["message"]["content"].strip()
+                    if cevap:
+                        return cevap
+            except Exception as e:
+                print(f"OpenRouter ({model}) hatası:", e)
+    return ""
+
+def telegram_at(mesaj, link=""):
+    if not TOKEN or not CHAT_ID:
+        return
+    base = "".join(["https://", "api.", "telegram", ".org/bot", TOKEN, "/sendMessage"])
+    veri = {
+        "chat_id": CHAT_ID,
+        "text": mesaj,
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": True
+    }
+    if link and link.startswith("http"):
+        veri["reply_markup"] = json.dumps({
+            "inline_keyboard": [[{"text": "🔗 Soruya Git ve Yanıtla", "url": link}]]
+        })
+    try:
+        requests.post(base, data=veri, timeout=15)
+    except Exception as e:
+        print("Telegram hatası:", e)
+
+def rss_kur(sorgu, hl, gl, ceid):
+    kok = "".join(["https://", "news.", "google", ".com/rss/search?q="])
+    return f"{kok}{sorgu}&hl={hl}&gl={gl}&ceid={ceid}"
+
+def tara():
+    print("Bulut Radarı: Japonya, UAE, Katar, AUS, SG/MY, CAN, Quora, UK ve USA taranıyor...")
+    gorulenler = gorulenleri_yukle()
+    yeni_eklendi = False
+
+    rss_kaynaklari = [
+        ("🇯🇵 Japan-Chiebukuro/4travel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp+OR+site:tripadvisor.jp)+(カッパドキア+OR+ギョレメ)+when:14d", "ja", "JP", "JP:ja")),
+        ("🇯🇵 Japan-TurkeyTravel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp)+(トルコ旅行+気球+OR+カイセリ空港+OR+ネヴシェヒル空港)+when:14d", "ja", "JP", "JP:ja")),
+        ("🇦🇪 UAE-Dubai/AbuDhabi", rss_kur("(site:reddit.com+OR+site:tripadvisor.com)+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-AE", "AE", "AE:en")),
+        ("🇶🇦 Qatar-Doha", rss_kur("(site:reddit.com+OR+site:tripadvisor.com)+(Cappadocia+OR+Goreme+OR+Turkey)+when:7d", "en-QA", "QA", "QA:en")),
+        ("🇦🇺 AUS-Whirlpool/TA", rss_kur("(site:forums.whirlpool.net.au+OR+site:tripadvisor.com.au+OR+site:reddit.com)+(Cappadocia+OR+Goreme)+when:14d", "en-AU", "AU", "AU:en")),
+        ("🇸🇬🇲🇾 SG/MY-Forums", rss_kur("(site:https://hardwarezone.com.sg+OR+site:forum.lowyat.net+OR+site:reddit.com)+(Cappadocia+OR+Goreme)+when:14d", "en-SG", "SG", "SG:en")),
+        ("🇨🇦 CAN-TripAdvisor/Reddit", rss_kur("(site:tripadvisor.ca+OR+site:reddit.com)+Cappadocia+when:14d", "en-CA", "CA", "CA:en")),
+        ("🌍 Global-Quora", rss_kur("site:quora.com+(Cappadocia+OR+Goreme)+when:14d", "en", "US", "US:en")),
+        ("🇬🇧 UK-Reddit Cappadocia", rss_kur("site:reddit.com+Cappadocia+when:7d", "en-GB", "GB", "GB:en")),
+        ("🇬🇧 UK-Reddit Holiday/Layover", rss_kur("site:reddit.com+Turkey+holiday+OR+layover+when:7d", "en-GB", "GB", "GB:en")),
+        ("🇬🇧 UK-TripAdvisor", rss_kur("site:tripadvisor.co.uk+Cappadocia+when:7d", "en-GB", "GB", "GB:en")),
+        ("🇺🇸 USA-Reddit Turkey/Cappadocia", rss_kur("site:reddit.com+Cappadocia+OR+Turkey+vacation+when:7d", "en-US", "US", "US:en")),
+        ("🇺🇸 USA-Reddit Flights/Layover", rss_kur("site:reddit.com+Istanbul+layover+OR+JFK+OR+LAX+Turkey+when:7d", "en-US", "US", "US:en")),
+        ("🇺🇸 USA-TripAdvisor", rss_kur("site:tripadvisor.com+Cappadocia+when:7d", "en-US", "US", "US:en"))
+    ]
+
+    anahtar_kelimeler = [
+        "cappadocia", "itinerary", "istanbul", "goreme", "balloon", "viator", "getyourguide",
+        "layover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
+        "cave hotel", "private transfer", "jfk", "lax", "ord", "iad", "turkish airlines", "dubai", "doha",
+        "カッパドキア", "ギョレメ", "気球", "トルコ旅行", "カイセリ", "ネヴシェヒル"
+    ]
+
+    yasakli_kelimeler = [
+        "scammed", "baggage", "carry-on", "racquet", "787", "777",
+        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best"
+    ]
+
+    for kaynak_adi, rss_url in rss_kaynaklari:
+        rastgele_id = random.randint(1000, 9999)
+        basliklar = {
+            "User-Agent": f"Desktop:GoremeTravelGuide_{rastgele_id}:v4.0 (by /u/cappadocia_advisor_{rastgele_id})",
+            "Accept-Language": "en-US,en;q=0.9"
+        }
+
+        try:
+            yanit = requests.get(rss_url, headers=basliklar, timeout=15)
+            if yanit.status_code != 200 or not yanit.text.strip():
+                print(f"{kaynak_adi}: Yanıt alınamadı (Kod: {yanit.status_code}), geçiliyor...")
+                time.sleep(2)
+                continue
+
+            kok = ET.fromstring(yanit.content)
+            girdiler = [el for el in kok.iter() if el.tag.endswith("entry") or el.tag.endswith("item")]
+            print(f"✅ {kaynak_adi}: {len(girdiler)} kayıt bulundu.")
+        except Exception as e:
+            print(f"Hata ({kaynak_adi}):", e)
+            time.sleep(2)
+            continue
+
+        for entry in girdiler:
+            kimlik, baslik, link, ham_metin = "", "", "", ""
+            for cocuk in entry:
+                if cocuk.tag.endswith("id") or cocuk.tag.endswith("guid"):
+                    kimlik = cocuk.text or ""
+                elif cocuk.tag.endswith("title"):
+                    baslik = cocuk.text or ""
+                elif cocuk.tag.endswith("link"):
+                    link = cocuk.attrib.get("href", "") or (cocuk.text or "")
+                elif cocuk.tag.endswith("content") or cocuk.tag.endswith("description"):
+                    ham_metin = cocuk.text or ""
+
+            if not kimlik:
+                kimlik = link or baslik
+            if not kimlik or kimlik in gorulenler or baslik in gorulenler:
+                continue
+            if any(x in baslik.lower() for x in yasakli_kelimeler):
+                continue
+
+            gorulenler.update([kimlik, baslik])
+            yeni_eklendi = True
+
+            metin = re.sub("<[^<]+?>", "", ham_metin)[:500]
+            birlesik = (baslik + " " + metin).lower()
+
+            if not any(k in birlesik for k in anahtar_kelimeler):
+                continue
+
+            print(f"🔍 İnceleniyor [{kaynak_adi}]: {baslik[:50]}...")
+            onay = yapay_zekaya_sor(
+                f"Is this post in English (or Japanese if from Japan) from a real tourist asking for Turkey/Cappadocia travel itinerary, hotel, balloon, or transport advice? "
+                f"Reply 'NO' if they are just looking for compatriots/friends (e.g. 'any Romanians here'), sharing photos, or posting news. "
+                f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
+            ).upper()
+
+            if "YES" in onay:
+                print("🎯 FIRSAT BULUNDU:", baslik)
+                temiz_baslik = baslik.replace("*", "").replace("_", "")
+
+                if "Japan" in kaynak_adi:
+                    cevap = yapay_zekaya_sor(
+                        f"You are a polite, trustworthy local resident living in Goreme, Cappadocia. "
+                        f"Reply in polite Japanese (Desu/Masu form, 3-4 sentences, no links, no sales pitch). "
+                        f"Answer the traveller's specific question accurately based on the travel month they mention (do NOT assume December unless they are traveling now). "
+                        f"End politely by mentioning that you live in Goreme and they are welcome to message you anytime for live local weather or transport updates.\n"
+                        f"Title: {baslik}\nText: {metin}"
+                    )
+                    tr_ozet = yapay_zekaya_sor(f"Translate this Japanese text into natural Turkish in 2 sentences:\n{cevap}")
+                    temiz_cevap = cevap.replace("`", "")
+                    telegram_at(
+                        f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
+                        f"📌 {temiz_baslik}\n\n"
+                        f"🇹🇷 *Türkçe Anlamı:* {tr_ozet}\n\n"
