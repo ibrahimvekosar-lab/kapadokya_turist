@@ -274,6 +274,9 @@ for kaynak_adi, rss_url in rss_kaynaklari:
     simdi_utc = datetime.now(timezone.utc)
     rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
 
+    simdi_utc = datetime.now(timezone.utc)
+    rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
+
     if simdi_utc.hour == 6 and rapor_anahtari not in gorulenler:
         telegram_at(
             "📡 *Günlük Bulut Radarı Raporu*\n\n"
