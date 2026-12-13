@@ -20,7 +20,7 @@ def yapay_zekaya_sor(prompt):
     if GROQ_KEY:
         try:
             r = requests.post(
-                             "https://groq.com",
+                                             "".join(["https://", "api.", "groq", ".com", "/openai/v1/chat/completions"]),
                 headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
                 json={
                     "model": "llama-3.3-70b-versatile",
@@ -43,7 +43,7 @@ def yapay_zekaya_sor(prompt):
         for model in yedek_modeller:
             try:
                 r = requests.post(
-                    "https://openrouter.ai",
+                                        "".join(["https://", "openrouter", ".ai", "/api/v1/chat/completions"]),
                     headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
                     json={
                         "model": model,
