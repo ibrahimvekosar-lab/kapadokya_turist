@@ -52,7 +52,7 @@ def groq_model_bul():
                 return AKTIF_GROQ_MODEL
     except Exception as e:
         print("Groq model listesi alınamadı:", e)
-    return "llama-3.1-8b-instant" # Varsayılan stabil model
+    return "openai/gpt-oss-120b" # Varsayılan stabil model
 
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
