@@ -1,10 +1,10 @@
 import time, re, random, os, json, requests
 import xml.etree.ElementTree as ET
 
-TOKEN = os.environ.get("9139248725:AAHmrS7tjQowFeSsF569O9fiD9VO0eDpyN0", "")
-CHAT_ID = os.environ.get("9139566393", "")
-GROQ_KEY = os.environ.get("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", "")
-OPENROUTER_KEY = os.environ.get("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", "")
+TOKEN = os.environ.get("TELEGRAM_TOKEN", "9139248725:AAHmrS7tjQowFeSsF569O9fiD9VO0eDpyN0")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "9139566393")
+GROQ_KEY = os.environ.get("GROQ_API_KEY", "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")
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
 HAFIZA = "gorulenler.txt"
 
 def gorulenleri_yukle():
