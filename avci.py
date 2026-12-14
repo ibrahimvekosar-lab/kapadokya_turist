@@ -108,7 +108,7 @@ def yapay_zekaya_sor(prompt):
 def telegram_at(mesaj, link=""):
     if not TOKEN or "BURAYA" in TOKEN:
         print("Telegram TOKEN eksik!")
-        return
+        return False
     base = "".join(["https://", "api.", "telegram", ".org/bot", TOKEN, "/sendMessage"])
     veri = {
         "chat_id": CHAT_ID,
@@ -124,10 +124,11 @@ def telegram_at(mesaj, link=""):
         try:
             r = requests.post(base, data=veri, timeout=15)
             if r.status_code == 200:
-                return
+                return True
         except Exception as e:
             print(f"Telegram deneme {deneme+1} hatası:", e)
             time.sleep(2)
+    return False
 
 def rss_kur(sorgu, hl, gl, ceid):
     kok = "".join(["https://", "news.", "google", ".com/rss/search?q="])
@@ -137,6 +138,7 @@ def tara():
     print("Bulut Radarı: Japonya, UAE, Katar, AUS, SG/MY, CAN, Quora, UK ve USA taranıyor...")
     gorulenler = gorulenleri_yukle()
     yeni_eklendi = False
+    gonderilen_firsat_sayisi = 0
 
     rss_kaynaklari = [
         # --- 1. KULVAR: JAPONYA ÖZEL HATTI ---
@@ -263,14 +265,18 @@ def tara():
                     )
                     tr_ozet = yapay_zekaya_sor(f"Translate this Japanese text into natural Turkish in 2 sentences:\n{cevap}")
                     temiz_cevap = cevap.replace("`", "")
-                    telegram_at(
+                    if telegram_at(
                         f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
                         f"📌 {temiz_baslik}\n\n"
                         f"🇹🇷 *Türkçe Anlamı:* {tr_ozet}\n\n"
                         f"👇 *Japonca Yanıt (Dokun ve Kopyala):*\n"
                         f"{KUTU}\n{temiz_cevap}\n{KUTU}",
                         link=link
-                    )
+                    ):
+                        gonderilen_firsat_sayisi += 1
+                        print(f"✅ Telegram'a gönderildi. Toplam: {gonderilen_firsat_sayisi}")
+                    else:
+                        print("⚠️ Telegram gönderimi BAŞARISIZ oldu!")
                 else:
                     dil_stili = "American English" if "USA" in kaynak_adi else "British English"
                     cevap = yapay_zekaya_sor(
@@ -282,13 +288,17 @@ def tara():
                         f"Title: {baslik}\nText: {metin}"
                     )
                     temiz_cevap = cevap.replace("`", "")
-                    telegram_at(
+                    if telegram_at(
                         f"🎯 *YENİ TURİST FIRSATI* | {kaynak_adi}\n\n"
                         f"📌 {temiz_baslik}\n\n"
                         f"👇 *Kopyalamak için metne dokunun:*\n"
                         f"{KUTU}\n{temiz_cevap}\n{KUTU}",
                         link=link
-                    )
+                    ):
+                        gonderilen_firsat_sayisi += 1
+                        print(f"✅ Telegram'a gönderildi. Toplam: {gonderilen_firsat_sayisi}")
+                    else:
+                        print("⚠️ Telegram gönderimi BAŞARISIZ oldu!")
                 time.sleep(2)
             else:
                 print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
@@ -303,6 +313,7 @@ def tara():
         telegram_at(
             "📡 *Günlük Bulut Radarı Raporu*\n\n"
             "✅ Sisteminiz GitHub bulut sunucularında sorunsuz ve 7/24 aktif olarak çalışıyor.\n"
+            f"📊 *Bu taramada gönderilen fırsat sayısı:* {gonderilen_firsat_sayisi}\n"
             "🌍 9 pazar (Japonya, BAE, Katar, Avustralya, Singapur/Malezya, Kanada, Quora, UK, USA) her 20 dakikada bir taranmaya devam ediyor."
         )
         gorulenler.add(rapor_anahtari)
