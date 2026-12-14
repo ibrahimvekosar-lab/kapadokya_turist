@@ -173,21 +173,32 @@ def tara():
         ("🌍 Reddit r/Cappadocia", rss_kur("site:reddit.com/r/Cappadocia+when:14d", "en", "US", "US:en")),
     ]
 
+    # --- GÜNCELLENMİŞ ANAHTAR KELİMELER ---
     anahtar_kelimeler = [
-        "cappadocia", "itinerary", "istanbul", "goreme", "urgup", "uchisar", "balloon", "viator", "getyourguide",
-        "layover", "stopover", "kayseri", "nevsehir", "holiday", "vacation", "red tour", "green tour",
-        "cave hotel", "private transfer", "shuttle", "jfk", "lax", "ord", "iad", "lhr", "man", "dxb", "doh", "sin", "syd", "mel", "yyz",
-        "turkish airlines", "emirates", "qatar airways", "etihad", "qantas", "singapore airlines",
-        "dubai", "abu dhabi", "doha", "london", "uk", "sydney", "melbourne", "singapore", "toronto", "canada",
+        # Kapadokya ve Türkiye Odaklı
+        "cappadocia", "kapadokya", "goreme", "urgup", "uchisar", "turkey", "türkiye", "istanbul", "kayseri", "nevsehir",
+        # Aktivite ve Planlama Odaklı
+        "itinerary", "balloon", "red tour", "green tour", "cave hotel", "private transfer", "shuttle",
+        # Turistlerin Soru Sorarken Kullandığı Genel Kelimeler (Filtreyi genişletir)
+        "advice", "recommendation", "suggestions", "help", "question", "tips", "critique",
+        # Ulaşım Odaklı
+        "layover", "stopover", "turkish airlines", "flight", "airport",
+        # Japonca
         "カッパドキア", "ギョレメ", "気球", "トルコ", "洞窟ホテル", "イスタンブール", "カイセリ", "ネヴシェヒル"
     ]
 
+    # --- GÜNCELLENMİŞ YASAKLI KELİMELER ---
     yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
-        "upgrade", "refund", "cancelled", "broken laptop", "the 5 best", "the 10 best",
-        "updated 2026 prices", "all you should know before", "picture of ", "the best "
+        "upgrade", "refund", "cancelled", "broken laptop", 
+        "the 5 best", "the 10 best", "updated 2026 prices", "all you should know before"
     ]
 
+    # --- YER ADI KONTROLÜ (Yeni Mantık) ---
+    yer_kelimeleri = [
+        "cappadocia", "kapadokya", "goreme", "turkey", "türkiye", "istanbul", 
+        "kayseri", "nevsehir", "カッパドキア", "ギョレメ", "トルコ", "イスタンブール"
+    ]
     for kaynak_adi, rss_url in rss_kaynaklari:
         rastgele_id = random.randint(1000, 9999)
         basliklar = {
@@ -235,7 +246,8 @@ def tara():
             metin = re.sub("<[^<]+?>", "", ham_metin)[:500]
             birlesik = (baslik + " " + metin).lower()
 
-            if not any(k in birlesik for k in anahtar_kelimeler):
+            # Eğer yer adı geçmiyorsa direkt atla
+            if not any(k in birlesik for k in yer_kelimeleri):
                 continue
 
             print(f"🔍 İnceleniyor [{kaynak_adi}]: {baslik[:50]}...")
