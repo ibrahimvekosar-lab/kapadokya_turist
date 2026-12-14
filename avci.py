@@ -34,14 +34,12 @@ def groq_model_bul():
             timeout=15
         )
         if r.status_code == 200:
-            # Limitlere daha uygun ve stabil modelleri tercih ediyoruz
             modeller = [
                 m["id"] for m in r.json().get("data", [])
-                if ("llama" in m["id"].lower())
-                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt", "qwen"]) # Qwen modellerini çıkardık, limitleri daha çabuk doluyor
+                if ("llama" in m["id"].lower() or "gpt-oss" in m["id"].lower())
+                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt", "qwen"])
             ]
-            # 8b modelleri limitler açısından daha rahattır, önce onları deneyelim
-            for tercih in ["8b", "70b", "versatile", "instant"]:
+            for tercih in ["70b", "32b", "versatile", "instant", "8b", "20b", "120b"]:
                 for m in modeller:
                     if tercih in m.lower():
                         AKTIF_GROQ_MODEL = m
@@ -52,7 +50,7 @@ def groq_model_bul():
                 return AKTIF_GROQ_MODEL
     except Exception as e:
         print("Groq model listesi alınamadı:", e)
-    return "openai/gpt-oss-120b" # Varsayılan stabil model
+    return "openai/gpt-oss-120b"
 
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
@@ -75,7 +73,7 @@ def yapay_zekaya_sor(prompt):
                     return cevap
             elif r.status_code == 429:
                 print(f"⏳ Groq Rate Limit (429) aşıldı. {BEKLEME_SURESI} saniye bekleniyor...")
-                time.sleep(BEKLEME_SURESI) # Limiti aşınca bekle
+                time.sleep(BEKLEME_SURESI)
             else:
                 print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
         except Exception as e:
@@ -131,7 +129,6 @@ def telegram_at(mesaj, link=""):
             print(f"Telegram deneme {deneme+1} hatası:", e)
             time.sleep(2)
 
-
 def rss_kur(sorgu, hl, gl, ceid):
     kok = "".join(["https://", "news.", "google", ".com/rss/search?q="])
     return f"{kok}{sorgu}&hl={hl}&gl={gl}&ceid={ceid}"
@@ -142,11 +139,11 @@ def tara():
     yeni_eklendi = False
 
     rss_kaynaklari = [
-        # --- 1. KULVAR: JAPONYA ÖZEL HATTI (30 Günlük Geniş Tarama) ---
+        # --- 1. KULVAR: JAPONYA ÖZEL HATTI ---
         ("🇯🇵 Japan-Chiebukuro/4travel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp+OR+site:tripadvisor.jp)+(カッパドキア+OR+ギョレメ)+when:30d", "ja", "JP", "JP:ja")),
         ("🇯🇵 Japan-TurkeyTravel", rss_kur("(site:chiebukuro.yahoo.co.jp+OR+site:4travel.jp)+(トルコ旅行+気球+OR+カイセリ空港+OR+ネヴシェヒル空港)+when:30d", "ja", "JP", "JP:ja")),
 
-        # --- 2. KULVAR: REDDİT DIŞI YEREL FORUMLAR & TRIPADVISOR ---
+        # --- 2. KULVAR: YEREL FORUMLAR & TRIPADVISOR ---
         ("🌐 TripAdvisor-Global/US", rss_kur("site:tripadvisor.com+(Cappadocia+OR+Goreme)+when:14d", "en-US", "US", "US:en")),
         ("🇬🇧 TripAdvisor-UK", rss_kur("site:tripadvisor.co.uk+(Cappadocia+OR+Goreme)+when:14d", "en-GB", "GB", "GB:en")),
         ("🌐 TripAdvisor-Forum-US", rss_kur("site:tripadvisor.com+inurl:ShowTopic+(Cappadocia+OR+Goreme)+when:30d", "en-US", "US", "US:en")),
@@ -173,32 +170,25 @@ def tara():
         ("🌍 Reddit r/Cappadocia", rss_kur("site:reddit.com/r/Cappadocia+when:14d", "en", "US", "US:en")),
     ]
 
-    # --- GÜNCELLENMİŞ ANAHTAR KELİMELER ---
     anahtar_kelimeler = [
-        # Kapadokya ve Türkiye Odaklı
         "cappadocia", "kapadokya", "goreme", "urgup", "uchisar", "turkey", "türkiye", "istanbul", "kayseri", "nevsehir",
-        # Aktivite ve Planlama Odaklı
         "itinerary", "balloon", "red tour", "green tour", "cave hotel", "private transfer", "shuttle",
-        # Turistlerin Soru Sorarken Kullandığı Genel Kelimeler (Filtreyi genişletir)
         "advice", "recommendation", "suggestions", "help", "question", "tips", "critique",
-        # Ulaşım Odaklı
         "layover", "stopover", "turkish airlines", "flight", "airport",
-        # Japonca
         "カッパドキア", "ギョレメ", "気球", "トルコ", "洞窟ホテル", "イスタンブール", "カイセリ", "ネヴシェヒル"
     ]
 
-    # --- GÜNCELLENMİŞ YASAKLI KELİMELER ---
     yasakli_kelimeler = [
         "scammed", "baggage", "carry-on", "racquet", "787", "777",
         "upgrade", "refund", "cancelled", "broken laptop", 
         "the 5 best", "the 10 best", "updated 2026 prices", "all you should know before"
     ]
 
-    # --- YER ADI KONTROLÜ (Yeni Mantık) ---
     yer_kelimeleri = [
         "cappadocia", "kapadokya", "goreme", "turkey", "türkiye", "istanbul", 
         "kayseri", "nevsehir", "カッパドキア", "ギョレメ", "トルコ", "イスタンブール"
     ]
+
     for kaynak_adi, rss_url in rss_kaynaklari:
         rastgele_id = random.randint(1000, 9999)
         basliklar = {
@@ -246,28 +236,22 @@ def tara():
             metin = re.sub("<[^<]+?>", "", ham_metin)[:500]
             birlesik = (baslik + " " + metin).lower()
 
-            # Eğer yer adı geçmiyorsa direkt atla
             if not any(k in birlesik for k in yer_kelimeleri):
                 continue
 
             print(f"🔍 İnceleniyor [{kaynak_adi}]: {baslik[:50]}...")
-            
-            # Her istekten önce ufak bir bekleme, limiti yavaşlatır
             time.sleep(1) 
             
             onay = yapay_zekaya_sor(
-                  f"Analyze this post. Is it a real question from a traveler (English or Japanese) asking for advice on Turkey/Cappadocia (itinerary, hotels, balloons, transport)? "
-                  f"If it is an itinerary critique or a specific travel question, answer YES. "
-                  f"Reply 'NO' ONLY if it is purely a photo sharing without questions, a news article, looking for friends/compatriots, or a general static hotel/tour review. "
-                  f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
+                f"Analyze this post. Is it a real question from a traveler (English or Japanese) asking for advice on Turkey/Cappadocia (itinerary, hotels, balloons, transport)? "
+                f"If it is an itinerary critique or a specific travel question, answer YES. "
+                f"Reply 'NO' ONLY if it is purely a photo sharing without questions, a news article, looking for friends/compatriots, or a general static hotel/tour review. "
+                f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
             ).upper()
 
             if "YES" in onay:
                 print("🎯 FIRSAT BULUNDU:", baslik)
                 temiz_baslik = baslik.replace("*", "").replace("_", "")
-                ...
-            else:   # <-- if ile aynı hizada
-                print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
 
                 if "Japan" in kaynak_adi:
                     cevap = yapay_zekaya_sor(
@@ -305,15 +289,17 @@ def tara():
                         f"{KUTU}\n{temiz_cevap}\n{KUTU}",
                         link=link
                     )
-                time.sleep(2) # Mesajlar arası bekleme
+                time.sleep(2)
+            else:
+                print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
 
         time.sleep(2)
         
-    # GÜNLÜK RAPOR KISMI
+    # GÜNLÜK RAPOR KISMI (UTC 06:00-09:00 = Türkiye 09:00-12:00 arası ilk çalışmada)
     simdi_utc = datetime.now(timezone.utc)
     rapor_anahtari = f"GUNLUK_RAPOR_{simdi_utc.strftime('%Y-%m-%d')}"
 
-    if simdi_utc.hour == 6 and rapor_anahtari not in gorulenler:
+    if 6 <= simdi_utc.hour < 9 and rapor_anahtari not in gorulenler:
         telegram_at(
             "📡 *Günlük Bulut Radarı Raporu*\n\n"
             "✅ Sisteminiz GitHub bulut sunucularında sorunsuz ve 7/24 aktif olarak çalışıyor.\n"
