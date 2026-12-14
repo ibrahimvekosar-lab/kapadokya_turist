@@ -265,6 +265,9 @@ def tara():
             if "YES" in onay:
                 print("🎯 FIRSAT BULUNDU:", baslik)
                 temiz_baslik = baslik.replace("*", "").replace("_", "")
+                ...
+            else:   # <-- if ile aynı hizada
+                print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
 
                 if "Japan" in kaynak_adi:
                     cevap = yapay_zekaya_sor(
