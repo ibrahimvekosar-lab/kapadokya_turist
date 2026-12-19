@@ -53,29 +53,33 @@ def groq_model_bul():
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
         secilen_model = groq_model_bul()
-        try:
-            r = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
-                json={
-                    "model": secilen_model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.6,
-                    "max_tokens": 350
-                },
-                timeout=30
-            )
-            if r.status_code == 200:
-                cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
-                if cevap:
-                    return cevap
-            elif r.status_code == 429:
-                print(f"⏳ Groq Rate Limit (429) aşıldı. {BEKLEME_SURESI} saniye bekleniyor...")
-                time.sleep(BEKLEME_SURESI)
-            else:
-                print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
-        except Exception as e:
-            print("Groq bağlantı hatası:", e)
+        for deneme in range(3):
+            try:
+                r = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
+                    json={
+                        "model": secilen_model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.6,
+                        "max_tokens": 350
+                    },
+                    timeout=30
+                )
+                if r.status_code == 200:
+                    cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
+                    if cevap:
+                        return cevap
+                elif r.status_code == 429:
+                    print(f"⏳ Groq Rate Limit (429) aşıldı. {BEKLEME_SURESI} saniye bekleniyor... (Deneme {deneme+1}/3)")
+                    time.sleep(BEKLEME_SURESI)
+                    continue
+                else:
+                    print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
+                    break
+            except Exception as e:
+                print("Groq bağlantı hatası:", e)
+                break
 
     if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
         yedek_modeller = ["openrouter/free", "qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free"]
