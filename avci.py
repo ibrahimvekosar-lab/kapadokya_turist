@@ -3,10 +3,10 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
-TOKEN = os.environ.get("TELEGRAM_TOKEN", "9139248725:AAHmrS7tjQowFeSsF569O9fiD9VO0eDpyN0")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "9139566393")
-GROQ_KEY = os.environ.get("GROQ_API_KEY", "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")
-OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
+TOKEN = os.environ.get("TELEGRAM_TOKEN")
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+GROQ_KEY = os.environ.get("GROQ_API_KEY")
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY")
 HAFIZA = "gorulenler.txt"
 KUTU = chr(96) * 3
 BEKLEME_SURESI = 60
