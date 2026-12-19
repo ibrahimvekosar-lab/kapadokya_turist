@@ -53,7 +53,7 @@ def groq_model_bul():
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
         secilen_model = groq_model_bul()
-        for deneme in range(3):
+        for deneme in range(2):  # 2 deneme yeterli
             try:
                 r = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
@@ -71,7 +71,7 @@ def yapay_zekaya_sor(prompt):
                     if cevap:
                         return cevap
                 elif r.status_code == 429:
-                    print(f"⏳ Groq Rate Limit (429) aşıldı. {BEKLEME_SURESI} saniye bekleniyor... (Deneme {deneme+1}/3)")
+                    print(f"⏳ Groq Rate Limit (429). {BEKLEME_SURESI} sn bekleniyor... (Deneme {deneme+1}/2)")
                     time.sleep(BEKLEME_SURESI)
                     continue
                 else:
@@ -101,7 +101,7 @@ def yapay_zekaya_sor(prompt):
                     if cevap:
                         return cevap
                 elif r.status_code == 429:
-                    print(f"⏳ OpenRouter ({model}) Rate Limit. {BEKLEME_SURESI} saniye bekleniyor...")
+                    print(f"⏳ OpenRouter ({model}) Rate Limit. {BEKLEME_SURESI} sn bekleniyor...")
                     time.sleep(BEKLEME_SURESI)
             except Exception as e:
                 print(f"OpenRouter ({model}) hatası:", e)
