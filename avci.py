@@ -11,13 +11,11 @@ HAFIZA = "gorulenler.txt"
 REDDEDILENLER = "reddedilenler.txt"
 KUTU = chr(96) * 3
 
-GROQ_BEKLEME = 5
-OPENROUTER_BEKLEME = 10
+GROQ_BEKLEME = 3
+OPENROUTER_BEKLEME = 5
 
 GROQ_MODELLER = [
     "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "llama-3.1-8b-instant",
 ]
 
 OPENROUTER_MODELLER = [
@@ -37,7 +35,7 @@ def reddedilenleri_kaydet(satir):
         f.write(satir + "\n")
 
 def yapay_zekaya_sor(prompt):
-    # 1) Groq modelleri
+    # 1) Groq (tek model, tek deneme)
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
         for model in GROQ_MODELLER:
             try:
@@ -59,45 +57,43 @@ def yapay_zekaya_sor(prompt):
                 elif r.status_code == 429:
                     print(f"⏳ Groq ({model}) Rate Limit. {GROQ_BEKLEME} sn bekleniyor...")
                     time.sleep(GROQ_BEKLEME)
-                    continue
                 else:
                     print(f"Groq ({model}) yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
-                    continue
             except Exception as e:
                 print(f"Groq ({model}) bağlantı hatası:", e)
-                continue
 
-    # 2) OpenRouter modelleri
+    # 2) OpenRouter (tek model, en fazla 2 deneme)
     if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
         print("DEBUG: OpenRouter deneniyor...")
         for model in OPENROUTER_MODELLER:
-            print(f"DEBUG: OpenRouter model {model} deneniyor...")
-            try:
-                r = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
-                    json={
-                        "model": model,
-                        "messages": [{"role": "user", "content": prompt}],
-                        "temperature": 0.6,
-                        "max_tokens": 350
-                    },
-                    timeout=45
-                )
-                if r.status_code == 200:
-                    cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
-                    if cevap:
-                        return cevap
-                elif r.status_code == 429:
-                    print(f"⏳ OpenRouter ({model}) Rate Limit. {OPENROUTER_BEKLEME} sn bekleniyor...")
-                    time.sleep(OPENROUTER_BEKLEME)
-                    continue
-                else:
-                    print(f"DEBUG: OpenRouter {model} yanıt kodu: {r.status_code} - {r.text[:120]}")
-                    continue
-            except Exception as e:
-                print(f"OpenRouter ({model}) hatası:", e)
-                continue
+            for deneme in range(2):
+                print(f"DEBUG: OpenRouter model {model} deneniyor... (Deneme {deneme+1}/2)")
+                try:
+                    r = requests.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "Content-Type": "application/json"},
+                        json={
+                            "model": model,
+                            "messages": [{"role": "user", "content": prompt}],
+                            "temperature": 0.6,
+                            "max_tokens": 350
+                        },
+                        timeout=45
+                    )
+                    if r.status_code == 200:
+                        cevap = (r.json()["choices"][0]["message"].get("content") or "").strip()
+                        if cevap:
+                            return cevap
+                    elif r.status_code == 429:
+                        print(f"⏳ OpenRouter ({model}) Rate Limit. {OPENROUTER_BEKLEME} sn bekleniyor...")
+                        time.sleep(OPENROUTER_BEKLEME)
+                        continue
+                    else:
+                        print(f"DEBUG: OpenRouter {model} yanıt kodu: {r.status_code} - {r.text[:120]}")
+                        break
+                except Exception as e:
+                    print(f"OpenRouter ({model}) hatası:", e)
+                    break
     else:
         print("DEBUG: OPENROUTER_KEY boş veya geçersiz, OpenRouter atlanıyor.")
     return ""
