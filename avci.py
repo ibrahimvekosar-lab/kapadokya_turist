@@ -9,7 +9,7 @@ GROQ_KEY = os.environ.get("GROQ_API_KEY")
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY")
 HAFIZA = "gorulenler.txt"
 KUTU = chr(96) * 3
-BEKLEME_SURESI = 60
+BEKLEME_SURESI = 30
 
 def gorulenleri_yukle():
     if os.path.exists(HAFIZA):
