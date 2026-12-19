@@ -53,7 +53,7 @@ def groq_model_bul():
 def yapay_zekaya_sor(prompt):
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
         secilen_model = groq_model_bul()
-        for deneme in range(2):  # 2 deneme yeterli
+        for deneme in range(2):
             try:
                 r = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
@@ -82,8 +82,10 @@ def yapay_zekaya_sor(prompt):
                 break
 
     if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
+        print("DEBUG: OpenRouter deneniyor...")
         yedek_modeller = ["openrouter/free", "qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free"]
         for model in yedek_modeller:
+            print(f"DEBUG: OpenRouter model {model} deneniyor...")
             try:
                 r = requests.post(
                     "https://openrouter.ai/api/v1/chat/completions",
@@ -103,8 +105,12 @@ def yapay_zekaya_sor(prompt):
                 elif r.status_code == 429:
                     print(f"⏳ OpenRouter ({model}) Rate Limit. {BEKLEME_SURESI} sn bekleniyor...")
                     time.sleep(BEKLEME_SURESI)
+                else:
+                    print(f"DEBUG: OpenRouter {model} yanıt kodu: {r.status_code} - {r.text[:120]}")
             except Exception as e:
                 print(f"OpenRouter ({model}) hatası:", e)
+    else:
+        print("DEBUG: OPENROUTER_KEY boş veya geçersiz, OpenRouter atlanıyor.")
     return ""
 
 def telegram_at(mesaj, link=""):
@@ -189,8 +195,9 @@ def tara():
         print(f"🔍 İnceleniyor [Yahoo!知恵袋]: {baslik[:50]}...")
         time.sleep(1)
         onay = yapay_zekaya_sor(
-            f"Analyze this post. Is it a real question from a Japanese traveler asking for advice on Turkey/Cappadocia (itinerary, hotels, balloons, transport)? "
-            f"Reply 'NO' ONLY if it is purely a photo sharing, a news article, looking for friends, or a general static hotel review. "
+            f"Is this a real question or request for advice from a traveler about Turkey/Cappadocia (itinerary, hotels, balloons, transport, shopping, safety, culture)? "
+            f"Reply 'YES' if it is a genuine travel-related question, even if it is a travel experience sharing that invites discussion. "
+            f"Reply 'NO' ONLY if it is clearly unrelated (news, politics, universities, residence permits, medical emergencies, looking for friends). "
             f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}"
         ).upper()
 
@@ -218,6 +225,10 @@ def tara():
                 print(f"✅ Telegram'a gönderildi. Toplam: {gonderilen_firsat_sayisi}")
             else:
                 print("⚠️ Telegram gönderimi BAŞARISIZ oldu!")
+        elif onay.strip() == "":
+            print(f"⚠️ YZ Cevap Vermedi (tekrar denenecek): {baslik[:50]}...")
+            gorulenler.discard(kimlik)
+            gorulenler.discard(baslik)
         else:
             print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
 
@@ -313,9 +324,9 @@ def tara():
             time.sleep(1)
 
             onay = yapay_zekaya_sor(
-                f"Analyze this post. Is it a real question from a traveler (English or Japanese) asking for advice on Turkey/Cappadocia (itinerary, hotels, balloons, transport)? "
-                f"If it is an itinerary critique or a specific travel question, answer YES. "
-                f"Reply 'NO' ONLY if it is purely a photo sharing without questions, a news article, looking for friends/compatriots, or a general static hotel/tour review. "
+                f"Is this a real question or request for advice from a traveler about Turkey/Cappadocia (itinerary, hotels, balloons, transport, shopping, safety, culture)? "
+                f"Reply 'YES' if it is a genuine travel-related question, even if it is a travel experience sharing that invites discussion. "
+                f"Reply 'NO' ONLY if it is clearly unrelated (news, politics, universities, residence permits, medical emergencies, looking for friends). "
                 f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
             ).upper()
 
@@ -367,6 +378,10 @@ def tara():
                     else:
                         print("⚠️ Telegram gönderimi BAŞARISIZ oldu!")
                 time.sleep(2)
+            elif onay.strip() == "":
+                print(f"⚠️ YZ Cevap Vermedi (tekrar denenecek): {baslik[:50]}...")
+                gorulenler.discard(kimlik)
+                gorulenler.discard(baslik)
             else:
                 print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
 
