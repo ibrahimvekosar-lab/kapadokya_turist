@@ -8,6 +8,7 @@ CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 GROQ_KEY = os.environ.get("GROQ_API_KEY")
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY")
 HAFIZA = "gorulenler.txt"
+REDDEDILENLER = "reddedilenler.txt"
 KUTU = chr(96) * 3
 
 GROQ_BEKLEME = 5
@@ -16,14 +17,11 @@ OPENROUTER_BEKLEME = 10
 GROQ_MODELLER = [
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
-    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
 ]
 
 OPENROUTER_MODELLER = [
     "openrouter/free",
-    "qwen/qwen-2.5-72b-instruct:free",
-    "deepseek/deepseek-chat:free",
-    "meta-llama/llama-3.1-8b-instruct:free",
 ]
 
 def gorulenleri_yukle():
@@ -33,6 +31,10 @@ def gorulenleri_yukle():
 
 def gorulenleri_kaydet(g):
     open(HAFIZA, "w", encoding="utf-8").write("\n".join(sorted(g)))
+
+def reddedilenleri_kaydet(satir):
+    with open(REDDEDILENLER, "a", encoding="utf-8") as f:
+        f.write(satir + "\n")
 
 def yapay_zekaya_sor(prompt):
     # 1) Groq modelleri
@@ -182,9 +184,8 @@ def tara():
         print(f"🔍 İnceleniyor [Yahoo!知恵袋]: {baslik[:50]}...")
         time.sleep(1)
         onay = yapay_zekaya_sor(
-            f"Is this a real question or request for advice from a traveler about Turkey/Cappadocia (itinerary, hotels, balloons, transport, shopping, safety, culture)? "
-            f"Reply 'YES' if it is a genuine travel-related question, even if it is a travel experience sharing that invites discussion. "
-            f"Reply 'NO' ONLY if it is clearly unrelated (news, politics, universities, residence permits, medical emergencies, looking for friends). "
+            f"If this post mentions Turkey, Cappadocia, Istanbul, or travel advice in any way, reply YES. "
+            f"Reply NO ONLY if it is completely unrelated to travel (e.g., pure politics, sports, local news without a travel question). "
             f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}"
         ).upper()
 
@@ -218,6 +219,7 @@ def tara():
             gorulenler.discard(baslik)
         else:
             print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
+            reddedilenleri_kaydet(f"[{onay}] {baslik} | {link} | Text: (Yahoo!知恵袋)")
 
     # --- 2. KULVAR: MEVCUT RSS KAYNAKLARI ---
     rss_kaynaklari = [
@@ -311,9 +313,8 @@ def tara():
             time.sleep(1)
 
             onay = yapay_zekaya_sor(
-                f"Is this a real question or request for advice from a traveler about Turkey/Cappadocia (itinerary, hotels, balloons, transport, shopping, safety, culture)? "
-                f"Reply 'YES' if it is a genuine travel-related question, even if it is a travel experience sharing that invites discussion. "
-                f"Reply 'NO' ONLY if it is clearly unrelated (news, politics, universities, residence permits, medical emergencies, looking for friends). "
+                f"If this post mentions Turkey, Cappadocia, Istanbul, or travel advice in any way, reply YES. "
+                f"Reply NO ONLY if it is completely unrelated to travel (e.g., pure politics, sports, local news without a travel question). "
                 f"Reply ONLY 'YES' or 'NO'.\nTitle: {baslik}\nText: {metin}"
             ).upper()
 
@@ -371,6 +372,7 @@ def tara():
                 gorulenler.discard(baslik)
             else:
                 print(f"❌ YZ Reddetti: {baslik[:50]}... | Cevap: {onay}")
+                reddedilenleri_kaydet(f"[{onay}] {baslik} | {link} | Text: {metin}")
 
         time.sleep(2)
 
