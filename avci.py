@@ -9,7 +9,22 @@ GROQ_KEY = os.environ.get("GROQ_API_KEY")
 OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY")
 HAFIZA = "gorulenler.txt"
 KUTU = chr(96) * 3
-BEKLEME_SURESI = 30
+
+GROQ_BEKLEME = 5
+OPENROUTER_BEKLEME = 10
+
+GROQ_MODELLER = [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+]
+
+OPENROUTER_MODELLER = [
+    "openrouter/free",
+    "qwen/qwen-2.5-72b-instruct:free",
+    "deepseek/deepseek-chat:free",
+    "meta-llama/llama-3.1-8b-instruct:free",
+]
 
 def gorulenleri_yukle():
     if os.path.exists(HAFIZA):
@@ -19,47 +34,16 @@ def gorulenleri_yukle():
 def gorulenleri_kaydet(g):
     open(HAFIZA, "w", encoding="utf-8").write("\n".join(sorted(g)))
 
-AKTIF_GROQ_MODEL = ""
-
-def groq_model_bul():
-    global AKTIF_GROQ_MODEL
-    if AKTIF_GROQ_MODEL:
-        return AKTIF_GROQ_MODEL
-    try:
-        r = requests.get(
-            "https://api.groq.com/openai/v1/models",
-            headers={"Authorization": f"Bearer {GROQ_KEY}"},
-            timeout=15
-        )
-        if r.status_code == 200:
-            modeller = [
-                m["id"] for m in r.json().get("data", [])
-                if ("llama" in m["id"].lower() or "gpt-oss" in m["id"].lower())
-                and not any(x in m["id"].lower() for x in ["guard", "vision", "llava", "prompt", "qwen"])
-            ]
-            for tercih in ["70b", "32b", "versatile", "instant", "8b", "20b", "120b"]:
-                for m in modeller:
-                    if tercih in m.lower():
-                        AKTIF_GROQ_MODEL = m
-                        print("🤖 Groq güçlü metin modeli seçildi:", AKTIF_GROQ_MODEL)
-                        return AKTIF_GROQ_MODEL
-            if modeller:
-                AKTIF_GROQ_MODEL = modeller[0]
-                return AKTIF_GROQ_MODEL
-    except Exception as e:
-        print("Groq model listesi alınamadı:", e)
-    return "openai/gpt-oss-120b"
-
 def yapay_zekaya_sor(prompt):
+    # 1) Groq modelleri
     if GROQ_KEY and "BURAYA" not in GROQ_KEY:
-        secilen_model = groq_model_bul()
-        for deneme in range(2):
+        for model in GROQ_MODELLER:
             try:
                 r = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
                     headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
                     json={
-                        "model": secilen_model,
+                        "model": model,
                         "messages": [{"role": "user", "content": prompt}],
                         "temperature": 0.6,
                         "max_tokens": 350
@@ -71,20 +55,20 @@ def yapay_zekaya_sor(prompt):
                     if cevap:
                         return cevap
                 elif r.status_code == 429:
-                    print(f"⏳ Groq Rate Limit (429). {BEKLEME_SURESI} sn bekleniyor... (Deneme {deneme+1}/2)")
-                    time.sleep(BEKLEME_SURESI)
+                    print(f"⏳ Groq ({model}) Rate Limit. {GROQ_BEKLEME} sn bekleniyor...")
+                    time.sleep(GROQ_BEKLEME)
                     continue
                 else:
-                    print(f"Groq yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
-                    break
+                    print(f"Groq ({model}) yanıt vermedi (Kod: {r.status_code}) - {r.text[:120]}")
+                    continue
             except Exception as e:
-                print("Groq bağlantı hatası:", e)
-                break
+                print(f"Groq ({model}) bağlantı hatası:", e)
+                continue
 
+    # 2) OpenRouter modelleri
     if OPENROUTER_KEY and "BURAYA" not in OPENROUTER_KEY:
         print("DEBUG: OpenRouter deneniyor...")
-        yedek_modeller = ["openrouter/free", "qwen/qwen-2.5-72b-instruct:free", "deepseek/deepseek-chat:free"]
-        for model in yedek_modeller:
+        for model in OPENROUTER_MODELLER:
             print(f"DEBUG: OpenRouter model {model} deneniyor...")
             try:
                 r = requests.post(
@@ -103,12 +87,15 @@ def yapay_zekaya_sor(prompt):
                     if cevap:
                         return cevap
                 elif r.status_code == 429:
-                    print(f"⏳ OpenRouter ({model}) Rate Limit. {BEKLEME_SURESI} sn bekleniyor...")
-                    time.sleep(BEKLEME_SURESI)
+                    print(f"⏳ OpenRouter ({model}) Rate Limit. {OPENROUTER_BEKLEME} sn bekleniyor...")
+                    time.sleep(OPENROUTER_BEKLEME)
+                    continue
                 else:
                     print(f"DEBUG: OpenRouter {model} yanıt kodu: {r.status_code} - {r.text[:120]}")
+                    continue
             except Exception as e:
                 print(f"OpenRouter ({model}) hatası:", e)
+                continue
     else:
         print("DEBUG: OPENROUTER_KEY boş veya geçersiz, OpenRouter atlanıyor.")
     return ""
